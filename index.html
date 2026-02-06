@@ -285,6 +285,110 @@
             margin-bottom: 20px;
             font-size: 1.5em;
         }
+
+        /* Export Section Styles */
+        .export-section {
+            background: #f8f9fa;
+            border: 2px dashed #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .export-section h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .serial-numbers-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: monospace;
+            resize: vertical;
+        }
+
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .test-names-list {
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            background: white;
+        }
+
+        .test-name-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: #ecf0f1;
+            display: flex;
+            align-items: center;
+        }
+
+        .test-name-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .test-name-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+            font-weight: normal;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .export-actions button {
+            flex: 1;
+        }
+
+        .button-secondary {
+            background: #95a5a6;
+        }
+
+        .button-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .button-success {
+            background: #27ae60;
+        }
+
+        .button-success:hover {
+            background: #229954;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #3498db, transparent);
+            margin: 30px 0;
+        }
     </style>
 </head>
 
@@ -294,6 +398,54 @@
             <h1>🔌 Energy Meter Test Data Viewer</h1>
             <p>Sistem Pembacaan Data Testing Meter Energi</p>
         </div>
+
+        <!-- Export Section -->
+        <div class="card export-section">
+            <h3>📥 Export Data ke Excel</h3>
+            <p style="color: #7f8c8d; margin-bottom: 15px;">
+                <strong>Note:</strong> Hanya 5 test names berikut yang akan diexport:<br>
+                • [596]Constant test<br>
+                • [596]Single phase No-load test<br>
+                • [596]Single-phase basic error(active)<br>
+                • [596]Single-phase basic error(reactive)<br>
+                • [596]Single-phase startup test<br>
+                <em>Setiap test name akan dipisahkan ke sheet berbeda. TestChildName akan menjadi kolom.</em>
+            </p>
+            <div class="form-group">
+                <label for="exportSerialNumbers">Serial Numbers (pisahkan dengan koma atau enter):</label>
+                <textarea id="exportSerialNumbers" class="serial-numbers-input" 
+                          placeholder="Contoh:&#10;01250000&#10;01250001&#10;01250002"></textarea>
+            </div>
+            
+            <div class="date-inputs">
+                <div class="form-group">
+                    <label for="exportStartDate">Tanggal Mulai (Start Test):</label>
+                    <input type="date" id="exportStartDate">
+                </div>
+                <div class="form-group">
+                    <label for="exportEndDate">Tanggal Akhir (Start Test):</label>
+                    <input type="date" id="exportEndDate">
+                </div>
+            </div>
+
+            <div class="export-actions">
+                <button onclick="loadTestNames()" class="button-secondary">🔍 Load Test Names</button>
+            </div>
+
+            <div id="testNamesSection" class="hidden" style="margin-top: 20px;">
+                <label><strong>Pilih Test Names untuk Export:</strong></label>
+                <div id="testNamesList" class="test-names-list"></div>
+                <div class="export-actions">
+                    <button onclick="selectAllTestNames()" class="button-secondary">✅ Pilih Semua</button>
+                    <button onclick="deselectAllTestNames()" class="button-secondary">❌ Hapus Semua</button>
+                    <button onclick="exportToExcel()" class="button-success">📊 Export ke Excel</button>
+                </div>
+            </div>
+
+            <div id="exportError" class="alert alert-error hidden"></div>
+        </div>
+
+        <div class="divider"></div>
 
         <!-- Step 1: Input Serial Number & Database Path -->
         <div id="step1" class="card">
@@ -740,6 +892,169 @@
             document.getElementById('step3').classList.add('hidden');
             document.getElementById('step2').classList.remove('hidden');
             currentTestItemId = null;
+        }
+
+        // ===== Export Functions =====
+        let availableTestNames = [];
+
+        async function loadTestNames() {
+            try {
+                showExportError('');
+                
+                const serialNumbersText = document.getElementById('exportSerialNumbers').value.trim();
+                if (!serialNumbersText) {
+                    showExportError('Harap masukkan minimal satu serial number');
+                    return;
+                }
+
+                // Parse serial numbers (split by comma or newline)
+                const serialNumbers = serialNumbersText
+                    .split(/[,\n]/)
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+
+                if (serialNumbers.length === 0) {
+                    showExportError('Harap masukkan minimal satu serial number');
+                    return;
+                }
+
+                const startDate = document.getElementById('exportStartDate').value;
+                const endDate = document.getElementById('exportEndDate').value;
+
+                showLoading();
+
+                const response = await fetch(`${API_URL}/api/get-test-names-for-export`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        serialNumbers: serialNumbers,
+                        startDate: startDate || null,
+                        endDate: endDate || null
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Gagal load test names');
+                }
+
+                availableTestNames = await response.json();
+
+                if (availableTestNames.length === 0) {
+                    showExportError('Tidak ada test names ditemukan untuk kriteria yang dipilih');
+                    document.getElementById('testNamesSection').classList.add('hidden');
+                    return;
+                }
+
+                // Display test names with checkboxes
+                const testNamesList = document.getElementById('testNamesList');
+                testNamesList.innerHTML = '';
+
+                availableTestNames.forEach((testName, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'test-name-item';
+                    item.innerHTML = `
+                        <input type="checkbox" id="testName_${index}" value="${testName}" checked>
+                        <label for="testName_${index}">${testName}</label>
+                    `;
+                    testNamesList.appendChild(item);
+                });
+
+                document.getElementById('testNamesSection').classList.remove('hidden');
+
+            } catch (error) {
+                showExportError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function selectAllTestNames() {
+            document.querySelectorAll('#testNamesList input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+        }
+
+        function deselectAllTestNames() {
+            document.querySelectorAll('#testNamesList input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+        }
+
+        async function exportToExcel() {
+            try {
+                showExportError('');
+
+                // Get selected test names
+                const selectedTestNames = [];
+                document.querySelectorAll('#testNamesList input[type="checkbox"]:checked').forEach(cb => {
+                    selectedTestNames.push(cb.value);
+                });
+
+                if (selectedTestNames.length === 0) {
+                    showExportError('Harap pilih minimal satu test name');
+                    return;
+                }
+
+                const serialNumbersText = document.getElementById('exportSerialNumbers').value.trim();
+                const serialNumbers = serialNumbersText
+                    .split(/[,\n]/)
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+
+                const startDate = document.getElementById('exportStartDate').value;
+                const endDate = document.getElementById('exportEndDate').value;
+
+                showLoading();
+
+                const response = await fetch(`${API_URL}/api/export-to-excel`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        serialNumbers: serialNumbers,
+                        testNames: selectedTestNames,
+                        startDate: startDate || null,
+                        endDate: endDate || null
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Gagal export ke Excel');
+                }
+
+                // Download the file
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `test_results_${new Date().getTime()}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                alert('✅ Export berhasil! File telah didownload.');
+
+            } catch (error) {
+                showExportError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showExportError(message) {
+            const errorDiv = document.getElementById('exportError');
+            if (message) {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+            } else {
+                errorDiv.classList.add('hidden');
+            }
         }
 
     </script>

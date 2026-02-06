@@ -1,0 +1,38 @@
+{
+    "[596]Constant test": {
+        "description": "Constant test",
+        "values": {
+            "value12": "Conclusion",
+            "value20": "Qty. Dropped",
+            "value21": "No. of Pulses",
+            "value22": "Initial Qty.",
+            "value23": "End Qty.",
+            "value24": "Defect Info",
+            "value28": "Error"
+        }
+    },
+    "[596]Single phase No-load test": {
+        "description": "Single phase No-load test",
+        "values": {
+        }
+    },
+    "[596]Single-phase basic error(active)": {
+        "description": "Single-phase basic error - active",
+        "values": {
+            "value19": "Average"
+        }
+    },
+    "[596]Single-phase basic error(reactive)": {
+        "description": "Single-phase basic error - reactive",
+        "values": {
+            "value19": "Average"
+        }
+    },
+    "[596]Single-phase startup test": {
+        "description": "Single-phase startup test",
+        "values": {
+            "value16": "Startup Time",
+            "value19": "Pulse Reception Time"
+        }
+    }
+}
