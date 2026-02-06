@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Meter Test Data Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .product-info {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .product-info h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .product-info p {
+            margin: 5px 0;
+            color: #2c3e50;
+        }
+
+        /* Table Styles for Test Items */
+        .test-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .test-items-table thead {
+            background: #3498db;
+            color: white;
+        }
+
+        .test-items-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .test-items-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .test-items-table tbody tr {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .test-items-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status.pass {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .status.fail {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .status.cancel {
+            background: #f39c12;
+            color: white;
+        }
+
+        .test-children-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .test-child-card h4 {
+            color: #3498db;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .test-child-info {
+            margin-bottom: 15px;
+        }
+
+        .test-child-info p {
+            margin: 8px 0;
+            color: #2c3e50;
+        }
+
+        .test-child-info strong {
+            color: #2c3e50;
+        }
+
+        .values-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            table-layout: fixed;
+            overflow: hidden;
+        }
+
+        .values-table th,
+        .values-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+            word-wrap: break-word;
+            overflow: hidden;
+        }
+
+        .values-table th {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+
+        .values-table th:first-child,
+        .values-table td:first-child {
+            border-top-left-radius: 0;
+        }
+
+        .values-table th:last-child,
+        .values-table td:last-child {
+            border-top-right-radius: 0;
+        }
+
+        .values-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .test-child-card {
+            background: white;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #3498db;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .back-button {
+            background: #95a5a6;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #7f8c8d;
+        }
+
+        .file-path-display {
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #2c3e50;
+            word-break: break-all;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔌 Energy Meter Test Data Viewer</h1>
+            <p>Sistem Pembacaan Data Testing Meter Energi</p>
+        </div>
+
+        <!-- Step 1: Input Serial Number & Database Path -->
+        <div id="step1" class="card">
+            <h2>🔍 Cari Product</h2>
+            <div class="form-group">
+                <label for="serialNumber">Serial Number Product:</label>
+                <input type="text" id="serialNumber" placeholder="Masukkan serial number...">
+            </div>
+            <button id="searchBtn" onclick="searchProduct()">🔎 Cari Product</button>
+            <div id="errorMessage" class="alert alert-error hidden"></div>
+        </div>
+
+        <!-- Step 2: Display Product & Test Items -->
+        <div id="step2" class="card hidden">
+            <button class="back-button" onclick="backToSearch()">← Kembali ke Pencarian</button>
+            
+            <div id="productInfo" class="product-info"></div>
+            
+            <h2>📋 Daftar Test Item</h2>
+            <div id="testItemsContainer">
+                <table class="test-items-table" id="testItemsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Test Name</th>
+                            <th>Is Test</th>
+                            <th>Result</th>
+                            <th>Start Test</th>
+                            <th>End Test</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="testItemsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Step 3: Display Test Item Children -->
+        <div id="step3" class="card hidden">
+            <button class="back-button" onclick="backToTestItems()">← Kembali ke Test Items</button>
+            
+            <h2>📊 Detail Test Item Children</h2>
+            <div id="testChildrenContainer" class="test-children-container"></div>
+        </div>
+
+        <div id="loading" class="card loading hidden">
+            <h3>⏳ Memuat data...</h3>
+        </div>
+    </div>
+
+    <script>
+        // API URL
+        const API_URL = 'http://192.168.3.171:5000';
+        
+        let currentProductId = null;
+        let currentTestItemId = null;
+
+        // Value mapping untuk setiap test child name
+        const valueMapping = {
+            '[596]单相走字试验': {
+                start: 10,
+                end: 30,
+                labels: {
+                    value10: 'Value 10',
+                    value11: 'Value 11',
+                    value12: 'Value 12',
+                    value13: 'Value 13',
+                    value14: 'Value 14',
+                    value15: 'Value 15',
+                    value16: 'Value 16',
+                    value17: 'Value 17',
+                    value18: 'Value 18',
+                    value19: 'Value 19',
+                    value20: 'Value 20',
+                    value21: 'Value 21',
+                    value22: 'Value 22',
+                    value23: 'Value 23',
+                    value24: 'Value 24',
+                    value25: 'Value 25',
+                    value26: 'Value 26',
+                    value27: 'Value 27',
+                    value28: 'Value 28',
+                    value29: 'Value 29',
+                    value30: 'Value 30'
+                }
+            },
+            '[596]单相起动试验': {
+                start: 10,
+                end: 20,
+                labels: {
+                    value10: 'Value 10',
+                    value11: 'Value 11',
+                    value12: 'Value 12',
+                    value13: 'Value 13',
+                    value14: 'Value 14',
+                    value15: 'Value 15',
+                    value16: 'Value 16',
+                    value17: 'Value 17',
+                    value18: 'Value 18',
+                    value19: 'Value 19',
+                    value20: 'Value 20'
+                }
+            },
+            '[596]单相潜动试验': {
+                start: 10,
+                end: 15,
+                labels: {
+                    value10: 'Value 10',
+                    value11: 'Value 11',
+                    value12: 'Value 12',
+                    value13: 'Value 13',
+                    value14: 'Value 14',
+                    value15: 'Value 15'
+                }
+            }
+        };
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.add('hidden');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+
+        async function searchProduct() {
+            const serialNumber = document.getElementById('serialNumber').value.trim();
+
+            if (!serialNumber) {
+                showError('Serial number harus diisi!');
+                return;
+            }
+
+            hideError();
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_URL}/api/query-product`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        serialNumber: serialNumber
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Terjadi kesalahan');
+                }
+
+                currentProductId = data.ID;
+
+                // Display product info
+                document.getElementById('productInfo').innerHTML = `
+                    <h3>✅ Product Ditemukan</h3>
+                    <p><strong>ID:</strong> ${data.ID}</p>
+                    <p><strong>Station Number:</strong> ${data.StationNumber}</p>
+                    <p><strong>Serial Number:</strong> ${data.SerialNumber}</p>
+                `;
+
+                // Load test items
+                await loadTestItems();
+
+                // Show step 2, hide step 1
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadTestItems() {
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_URL}/api/get-test-items`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productId: currentProductId
+                    })
+                });
+
+                const testItems = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(testItems.error || 'Terjadi kesalahan');
+                }
+
+                const tableBody = document.getElementById('testItemsTableBody');
+                tableBody.innerHTML = '';
+
+                if (testItems.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Tidak ada test item ditemukan.</td></tr>';
+                    return;
+                }
+
+                testItems.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.onclick = () => loadTestItemChildren(item.ID);
+                    
+                    // Result mapping: "0"=FAIL, "1"=SUCCESS, "2"=CANCEL (string comparison)
+                    let resultClass = 'fail';
+                    let resultText = 'FAIL';
+                    if (item.result == 1 || item.result === "1") {
+                        resultClass = 'pass';
+                        resultText = 'SUCCESS';
+                    } else if (item.result == 2 || item.result === "2") {
+                        resultClass = 'cancel';
+                        resultText = 'CANCEL';
+                    } else if (item.result == 0 || item.result === "0") {
+                        resultClass = 'fail';
+                        resultText = 'FAIL';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${item.ID}</td>
+                        <td>${item.testName || 'Unnamed Test'}</td>
+                        <td>${item.isTest ? 'Yes' : 'No'}</td>
+                        <td><span class="status ${resultClass}">${resultText}</span></td>
+                        <td>${item.starttest || '-'}</td>
+                        <td>${item.endTest || '-'}</td>
+                        <td><button onclick="event.stopPropagation(); loadTestItemChildren(${item.ID})">View Details</button></td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadTestItemChildren(testItemId) {
+            currentTestItemId = testItemId;
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_URL}/api/get-test-item-children`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        testItemId: testItemId
+                    })
+                });
+
+                const children = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(children.error || 'Terjadi kesalahan');
+                }
+
+                const container = document.getElementById('testChildrenContainer');
+                container.innerHTML = '';
+
+                if (children.length === 0) {
+                    container.innerHTML = '<p>Tidak ada test item children ditemukan.</p>';
+                    return;
+                }
+
+                children.forEach(child => {
+                    const card = document.createElement('div');
+                    card.className = 'test-child-card';
+                    
+                    // Result mapping: "0"=FAIL, "1"=SUCCESS, "2"=CANCEL (string comparison)
+                    let resultClass = 'fail';
+                    let resultText = 'FAIL';
+                    if (child.result == 1 || child.result === "1") {
+                        resultClass = 'pass';
+                        resultText = 'SUCCESS';
+                    } else if (child.result == 2 || child.result === "2") {
+                        resultClass = 'cancel';
+                        resultText = 'CANCEL';
+                    } else if (child.result == 0 || child.result === "0") {
+                        resultClass = 'fail';
+                        resultText = 'FAIL';
+                    }
+                    
+                    // Get value mapping for this test child
+                    const mapping = valueMapping[child.testChildName] || { start: 10, end: 30, labels: {} };
+                    
+                    // Build values table
+                    let valuesHTML = '<table class="values-table"><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>';
+                    
+                    for (let i = mapping.start; i <= mapping.end; i++) {
+                        const valueKey = `value${i}`;
+                        if (child.values[valueKey] !== undefined) {
+                            const label = mapping.labels[valueKey] || valueKey;
+                            valuesHTML += `<tr><td>${label}</td><td>${child.values[valueKey]}</td></tr>`;
+                        }
+                    }
+                    
+                    valuesHTML += '</tbody></table>';
+                    
+                    card.innerHTML = `
+                        <h4>${child.testChildName || 'Unnamed Test Child'}</h4>
+                        <div class="test-child-info">
+                            <p><strong>Test Item Child:</strong> ${child.testItemChild || '-'}</p>
+                            <p><strong>Is Test:</strong> ${child.isTest ? 'Yes' : 'No'}</p>
+                            <p><strong>Result:</strong> <span class="status ${resultClass}">${resultText}</span></p>
+                            <p><strong>Start Test:</strong> ${child.starttest || '-'}</p>
+                            <p><strong>End Test:</strong> ${child.endTest || '-'}</p>
+                        </div>
+                        ${valuesHTML}
+                    `;
+                    
+                    container.appendChild(card);
+                });
+
+                // Show step 3, hide step 2
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function backToSearch() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            currentProductId = null;
+        }
+
+        function backToTestItems() {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            currentTestItemId = null;
+        }
+
+    </script>
+</body>
+</html>
