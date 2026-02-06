@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +31,7 @@
             background: white;
             padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
 
         .header h1 {
@@ -44,7 +45,7 @@
             border-radius: 10px;
             padding: 30px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
 
         .form-group {
@@ -234,7 +235,7 @@
             border: 2px solid #ecf0f1;
             border-radius: 10px;
             padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
 
@@ -286,6 +287,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -307,9 +309,9 @@
         <!-- Step 2: Display Product & Test Items -->
         <div id="step2" class="card hidden">
             <button class="back-button" onclick="backToSearch()">← Kembali ke Pencarian</button>
-            
+
             <div id="productInfo" class="product-info"></div>
-            
+
             <h2>📋 Daftar Test Item</h2>
             <div id="testItemsContainer">
                 <table class="test-items-table" id="testItemsTable">
@@ -333,7 +335,7 @@
         <!-- Step 3: Display Test Item Children -->
         <div id="step3" class="card hidden">
             <button class="back-button" onclick="backToTestItems()">← Kembali ke Test Items</button>
-            
+
             <h2>📊 Detail Test Item Children</h2>
             <div id="testChildrenContainer" class="test-children-container"></div>
         </div>
@@ -346,7 +348,7 @@
     <script>
         // API URL
         const API_URL = 'http://192.168.3.171:5000';
-        
+
         let currentProductId = null;
         let currentTestItemId = null;
 
@@ -357,29 +359,143 @@
                 start: 10,
                 end: 30,
                 labels: {
-                    value10: 'Limit',
-                    value15: 'Value',
-                    value23: 'Unit'
+                    value12: 'Conclusion',
+                    value20: 'Qty. Dropped',
+                    value21: 'No. of Pulses',
+                    value22: 'Initial Qty.',
+                    value23: 'End Qty.',
+                    value24: 'Defect Info',
+                    value28: 'Error',
                 }
             },
             '[596]单相起动试验': {
                 start: 10,
                 end: 30,
                 labels: {
-                    value12: 'Limit',
-                    value18: 'Value',
-                    value25: 'Unit'
+                    value16: 'Startup Time',
+                    value19: 'Pulse Reception Time'
                 }
             },
-            '[596]单相潜动试验': {
+            // '[596]单相潜动试验': {
+            //     start: 10,
+            //     end: 30,
+            //     labels: {
+            //         value11: 'Limit',
+            //         value14: 'Value',
+            //         value20: 'Unit'
+            //     }
+            // },
+            "Un-IMax(L active)-1.0(Forward)": {
                 start: 10,
-                end: 30,
+                end: 24,
                 labels: {
-                    value11: 'Limit',
-                    value14: 'Value',
-                    value20: 'Unit'
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IMax(L active)-0.5L(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(L active)-1.0(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(L active)-0.5L(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(L active)-0.8C(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-0.1IB(L active)-0.5L(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-0.05IB(L active)-1.0(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(N active)-1.0(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(N active)-0.5L(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(L reactive)-1.0(Forward)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
+                }
+            },
+            "Un-IB(零线无功)-1.0(正向)": {
+                start: 10,
+                end: 24,
+                labels: {
+                    value13: "Conclusion",
+                    value18: "Original Value",
+                    value19: "Average",
+                    value20: "CPK"
                 }
             }
+
         };
 
         function showLoading() {
@@ -483,7 +599,7 @@
                 testItems.forEach(item => {
                     const row = document.createElement('tr');
                     row.onclick = () => loadTestItemChildren(item.ID);
-                    
+
                     // Result mapping: "0"=FAIL, "1"=SUCCESS, "2"=CANCEL (string comparison)
                     let resultClass = 'fail';
                     let resultText = 'FAIL';
@@ -497,7 +613,7 @@
                         resultClass = 'fail';
                         resultText = 'FAIL';
                     }
-                    
+
                     row.innerHTML = `
                         <td>${item.ID}</td>
                         <td>${item.testName || 'Unnamed Test'}</td>
@@ -507,7 +623,7 @@
                         <td>${item.endTest || '-'}</td>
                         <td><button onclick="event.stopPropagation(); loadTestItemChildren(${item.ID})">View Details</button></td>
                     `;
-                    
+
                     tableBody.appendChild(row);
                 });
 
@@ -550,7 +666,7 @@
                 children.forEach(child => {
                     const card = document.createElement('div');
                     card.className = 'test-child-card';
-                    
+
                     // Result mapping: "0"=FAIL, "1"=SUCCESS, "2"=CANCEL (string comparison)
                     let resultClass = 'fail';
                     let resultText = 'FAIL';
@@ -564,13 +680,13 @@
                         resultClass = 'fail';
                         resultText = 'FAIL';
                     }
-                    
+
                     // Get value mapping for this test child
                     const mapping = valueMapping[child.testChildName];
-                    
+
                     // Build values table
                     let valuesHTML = '<table class="values-table"><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>';
-                    
+
                     if (mapping && Object.keys(mapping.labels).length > 0) {
                         // Jika ada mapping, HANYA tampilkan value yang ada di labels
                         Object.keys(mapping.labels).forEach(valueKey => {
@@ -585,9 +701,9 @@
                             valuesHTML += `<tr><td>${valueKey}</td><td>${child.values[valueKey]}</td></tr>`;
                         });
                     }
-                    
+
                     valuesHTML += '</tbody></table>';
-                    
+
                     card.innerHTML = `
                         <h4>${child.testChildName || 'Unnamed Test Child'}</h4>
                         <div class="test-child-info">
@@ -599,7 +715,7 @@
                         </div>
                         ${valuesHTML}
                     `;
-                    
+
                     container.appendChild(card);
                 });
 
@@ -628,4 +744,5 @@
 
     </script>
 </body>
+
 </html>
