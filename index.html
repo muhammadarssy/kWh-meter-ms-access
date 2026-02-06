@@ -351,61 +351,33 @@
         let currentTestItemId = null;
 
         // Value mapping untuk setiap test child name
+        // Hanya value yang didefinisikan di labels yang akan ditampilkan
         const valueMapping = {
             '[596]单相走字试验': {
                 start: 10,
                 end: 30,
                 labels: {
-                    value10: 'Value 10',
-                    value11: 'Value 11',
-                    value12: 'Value 12',
-                    value13: 'Value 13',
-                    value14: 'Value 14',
-                    value15: 'Value 15',
-                    value16: 'Value 16',
-                    value17: 'Value 17',
-                    value18: 'Value 18',
-                    value19: 'Value 19',
-                    value20: 'Value 20',
-                    value21: 'Value 21',
-                    value22: 'Value 22',
-                    value23: 'Value 23',
-                    value24: 'Value 24',
-                    value25: 'Value 25',
-                    value26: 'Value 26',
-                    value27: 'Value 27',
-                    value28: 'Value 28',
-                    value29: 'Value 29',
-                    value30: 'Value 30'
+                    value10: 'Limit',
+                    value15: 'Value',
+                    value23: 'Unit'
                 }
             },
             '[596]单相起动试验': {
                 start: 10,
-                end: 20,
+                end: 30,
                 labels: {
-                    value10: 'Value 10',
-                    value11: 'Value 11',
-                    value12: 'Value 12',
-                    value13: 'Value 13',
-                    value14: 'Value 14',
-                    value15: 'Value 15',
-                    value16: 'Value 16',
-                    value17: 'Value 17',
-                    value18: 'Value 18',
-                    value19: 'Value 19',
-                    value20: 'Value 20'
+                    value12: 'Limit',
+                    value18: 'Value',
+                    value25: 'Unit'
                 }
             },
             '[596]单相潜动试验': {
                 start: 10,
-                end: 15,
+                end: 30,
                 labels: {
-                    value10: 'Value 10',
-                    value11: 'Value 11',
-                    value12: 'Value 12',
-                    value13: 'Value 13',
-                    value14: 'Value 14',
-                    value15: 'Value 15'
+                    value11: 'Limit',
+                    value14: 'Value',
+                    value20: 'Unit'
                 }
             }
         };
@@ -594,17 +566,24 @@
                     }
                     
                     // Get value mapping for this test child
-                    const mapping = valueMapping[child.testChildName] || { start: 10, end: 30, labels: {} };
+                    const mapping = valueMapping[child.testChildName];
                     
                     // Build values table
                     let valuesHTML = '<table class="values-table"><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>';
                     
-                    for (let i = mapping.start; i <= mapping.end; i++) {
-                        const valueKey = `value${i}`;
-                        if (child.values[valueKey] !== undefined) {
-                            const label = mapping.labels[valueKey] || valueKey;
-                            valuesHTML += `<tr><td>${label}</td><td>${child.values[valueKey]}</td></tr>`;
-                        }
+                    if (mapping && Object.keys(mapping.labels).length > 0) {
+                        // Jika ada mapping, HANYA tampilkan value yang ada di labels
+                        Object.keys(mapping.labels).forEach(valueKey => {
+                            if (child.values[valueKey] !== undefined) {
+                                const label = mapping.labels[valueKey];
+                                valuesHTML += `<tr><td>${label}</td><td>${child.values[valueKey]}</td></tr>`;
+                            }
+                        });
+                    } else {
+                        // Jika TIDAK ada mapping, tampilkan SEMUA data
+                        Object.keys(child.values).forEach(valueKey => {
+                            valuesHTML += `<tr><td>${valueKey}</td><td>${child.values[valueKey]}</td></tr>`;
+                        });
                     }
                     
                     valuesHTML += '</tbody></table>';

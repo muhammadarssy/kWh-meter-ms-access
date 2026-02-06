@@ -36,7 +36,7 @@ def index():
 
 @app.route('/api/query-product', methods=['POST'])
 def query_product():
-    """Query product by serial number"""
+    """Query product by serial number - returns first product (sorted by starttest)"""
     try:
         data = request.json
         serial_number = data.get('serialNumber')
@@ -56,32 +56,56 @@ def query_product():
         cursor.execute("SELECT * FROM XJ_TestResult_Product")
         all_products = cursor.fetchall()
         
-        product = None
+        # Ambil SEMUA product dengan serial number yang sama
+        matched_products = []
         for row in all_products:
             # value [2] = SerialNumber
             if len(row) > 2 and row[2] == serial_number:
-                product = row
-                break
+                matched_products.append({
+                    'ID': row[0],
+                    'StationNumber': row[1],
+                    'SerialNumber': row[2]
+                })
         
-        if not product:
+        if not matched_products:
             conn.close()
             return jsonify({'error': 'Product tidak ditemukan'}), 404
         
-        product_data = {
-            'ID': product[0],
-            'StationNumber': product[1],
-            'SerialNumber': product[2]
-        }
+        # Query semua test items untuk sorting berdasarkan starttest
+        cursor.execute("SELECT * FROM XJ_TestResult_TestItem")
+        all_test_items = cursor.fetchall()
+        
+        # Untuk setiap product, cari starttest paling awal dari test items nya
+        for product in matched_products:
+            earliest_starttest = None
+            for test_row in all_test_items:
+                # value [1] = XJ_TestResult_Product.ID (foreign key)
+                # value [7] = starttest
+                if test_row[1] == product['ID'] and len(test_row) > 7 and test_row[7]:
+                    if earliest_starttest is None or test_row[7] < earliest_starttest:
+                        earliest_starttest = test_row[7]
+            
+            # Simpan earliest_starttest untuk sorting
+            product['_earliest_starttest'] = earliest_starttest
+        
+        # Sort products berdasarkan starttest descending
+        matched_products.sort(key=lambda x: x.get('_earliest_starttest') or '', reverse=True)
+        
+        # Hapus field temporary _earliest_starttest sebelum return
+        for product in matched_products:
+            if '_earliest_starttest' in product:
+                del product['_earliest_starttest']
         
         conn.close()
-        return jsonify(product_data)
+        # Return product pertama (sudah sorted) - compatible dengan HTML yang ada
+        return jsonify(matched_products[0])
     
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
 @app.route('/api/get-test-items', methods=['POST'])
 def get_test_items():
-    """Get test items by product ID"""
+    """Get test items - aggregated from all products with same serial number"""
     try:
         data = request.json
         product_id = data.get('productId')
@@ -97,26 +121,54 @@ def get_test_items():
         conn = get_db_connection(db_path)
         cursor = conn.cursor()
         
-        # Query test items - menggunakan index kolom karena nama kolom foreign key mungkin berbeda
+        # Pertama, cari serial number dari product_id yang diberikan
+        cursor.execute("SELECT * FROM XJ_TestResult_Product")
+        all_products = cursor.fetchall()
+        
+        serial_number = None
+        for row in all_products:
+            if row[0] == product_id:
+                serial_number = row[2] if len(row) > 2 else None
+                break
+        
+        if not serial_number:
+            conn.close()
+            return jsonify({'error': 'Product tidak ditemukan'}), 404
+        
+        # Ambil SEMUA product IDs dengan serial number yang sama
+        product_ids = []
+        for row in all_products:
+            if len(row) > 2 and row[2] == serial_number:
+                product_ids.append(row[0])
+        
+        # Query test items - ambil semua test items dari semua products
         cursor.execute("""
             SELECT * FROM XJ_TestResult_TestItem
         """)
         
-        # Filter by product_id menggunakan index value[1]
         all_items = cursor.fetchall()
         
         test_items = []
         for row in all_items:
             # value [1] = XJ_TestResult_Product.ID (foreign key)
-            if row[1] == product_id:
+            if row[1] in product_ids:
                 test_items.append({
                     'ID': row[0],
                     'isTest': row[3] if len(row) > 3 else None,
                     'result': row[5] if len(row) > 5 else None,
                     'testName': row[6] if len(row) > 6 else None,
                     'starttest': str(row[7]) if len(row) > 7 and row[7] else None,
-                    'endTest': str(row[8]) if len(row) > 8 and row[8] else None
+                    'endTest': str(row[8]) if len(row) > 8 and row[8] else None,
+                    '_starttest_raw': row[7] if len(row) > 7 and row[7] else None
                 })
+        
+        # Sort berdasarkan starttest descending
+        test_items.sort(key=lambda x: x.get('_starttest_raw') or '', reverse=True)
+        
+        # Hapus field temporary _starttest_raw
+        for item in test_items:
+            if '_starttest_raw' in item:
+                del item['_starttest_raw']
         
         conn.close()
         return jsonify(test_items)
